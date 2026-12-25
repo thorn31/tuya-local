@@ -1,0 +1,131 @@
+name: Heater
+products:
+  - id: spbbutaibnz70ir3
+    manufacturer: Tempware
+    model: GR7500ERSC
+entities:
+  - entity: climate
+    translation_key: heater
+    dps:
+      - id: 1
+        type: boolean
+        name: hvac_mode
+        mapping:
+          - dps_val: false
+            value: "off"
+          - dps_val: true
+            constraint: preset_mode
+            conditions:
+              # Leaving fan only has to pick a heat level.
+              - dps_val: LOW
+                value: heat
+                available: fan_running
+              # Otherwise keep whichever level is already set.
+              - dps_val:
+                  - LOW
+                  - HIG
+                value: heat
+              - dps_val: FAN
+                value: fan_only
+      - id: 2
+        type: integer
+        name: temperature
+        range:
+          min: 7
+          max: 35
+        mapping:
+          - constraint: temperature_unit
+            conditions:
+              - dps_val: f
+                value_redirect: temp_set_f
+                range:
+                  min: 45
+                  max: 95
+      - id: 3
+        type: integer
+        name: current_temperature
+        mapping:
+          - constraint: temperature_unit
+            conditions:
+              - dps_val: f
+                value_redirect: cur_temp_f
+      - id: 5
+        type: string
+        name: preset_mode
+        mapping:
+          - dps_val: LOW
+            value: low
+          - dps_val: HIG
+            value: high
+          - dps_val: FAN
+            value: fan_only
+      - id: 5
+        type: string
+        name: fan_running
+        hidden: true
+        mapping:
+          - dps_val: FAN
+            value: true
+          - value: false
+      - id: 13
+        type: string
+        name: temperature_unit
+        mapping:
+          - dps_val: c
+            value: C
+          - dps_val: f
+            value: F
+      - id: 14
+        type: integer
+        name: temp_set_f
+        range:
+          min: 45
+          max: 95
+        hidden: true
+      - id: 15
+        type: integer
+        name: cur_temp_f
+        hidden: true
+  - entity: switch
+    name: Eco
+    icon: "mdi:leaf"
+    dps:
+      - id: 6
+        type: boolean
+        name: switch
+        optional: true
+  - entity: select
+    translation_key: temperature_unit
+    category: config
+    dps:
+      - id: 13
+        type: string
+        name: option
+        mapping:
+          - dps_val: c
+            value: celsius
+          - dps_val: f
+            value: fahrenheit
+  - entity: select
+    translation_key: timer
+    category: config
+    dps:
+      - id: 19
+        type: string
+        name: option
+        # The heater resets to cancel for anything above 6h.
+        mapping:
+          - dps_val: cancel
+            value: cancel
+          - dps_val: "1h"
+            value: "1h"
+          - dps_val: "2h"
+            value: "2h"
+          - dps_val: "3h"
+            value: "3h"
+          - dps_val: "4h"
+            value: "4h"
+          - dps_val: "5h"
+            value: "5h"
+          - dps_val: "6h"
+            value: "6h"
